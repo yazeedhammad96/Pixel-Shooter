@@ -7,6 +7,7 @@ import { CyberButton } from "@/components/CyberButton";
 import { useSubmitScore } from "@/hooks/use-scores";
 import { useToast } from "@/hooks/use-toast";
 import canvasConfetti from "canvas-confetti";
+import { soundEffects } from "@/lib/soundEffects";
 
 interface GameTarget {
   id: string;
@@ -96,11 +97,12 @@ export default function Game() {
     // Only count as a "missed shot" if clicking empty space
     // Target clicks are handled by the Target component stopping propagation
     if (ammo > 0) {
+      soundEffects.shoot();
       setAmmo((prev) => prev - 1);
       setTotalShots((prev) => prev + 1);
       setCombo(0); // Reset combo on miss
     } else {
-      // Empty click sound/effect could go here
+      soundEffects.noAmmo();
     }
   };
 
@@ -118,12 +120,14 @@ export default function Game() {
     let color = "";
 
     if (type === "enemy") {
+      soundEffects.hit();
       points = 100 + (combo * 10);
       setCombo((prev) => prev + 1);
       setHits((prev) => prev + 1);
       text = `+${points}`;
       color = "text-primary";
     } else if (type === "civilian") {
+      soundEffects.civilian();
       points = -500;
       setCombo(0);
       text = "DON'T SHOOT! -500";
@@ -132,6 +136,7 @@ export default function Game() {
       document.body.style.backgroundColor = "rgba(255,0,0,0.2)";
       setTimeout(() => document.body.style.backgroundColor = "", 100);
     } else if (type === "bonus") {
+      soundEffects.bonus();
       points = 500;
       setTimeLeft((prev) => Math.min(prev + 5, 60));
       text = "+500 TIME EXTEND";
@@ -162,14 +167,15 @@ export default function Game() {
   };
 
   const reload = () => {
+    soundEffects.reload();
     setAmmo(6);
-    // Add reload animation/sound logic here
   };
 
   const endGame = () => {
     setIsPlaying(false);
     setIsGameOver(true);
     setTargets([]);
+    soundEffects.gameOver();
     canvasConfetti({
       particleCount: 150,
       spread: 70,
